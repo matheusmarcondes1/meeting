@@ -91,7 +91,8 @@ a{color:inherit}
 .btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
 .btn:active{transform:translateY(1px) scale(.98)}
 .btn[disabled]{opacity:.55;pointer-events:none}
-.btn-gold{background:var(--gold);background-size:220% 100%;color:var(--em-950);box-shadow:0 8px 30px rgba(207,168,81,.35),inset 0 1px 0 rgba(255,255,255,.5);animation:goldShine 7s linear infinite}
+.btn-gold{background:var(--gold);background-size:220% 100%;background-position:22% 50%;color:var(--em-950);box-shadow:0 8px 30px rgba(207,168,81,.35),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .25s var(--ease-spring),box-shadow .25s,filter .2s,background-position .8s ease}
+.btn-gold:hover{background-position:62% 50%}
 .btn-ghost{background:transparent;color:currentColor;box-shadow:inset 0 0 0 1.5px currentColor}
 .night .btn-ghost{color:var(--gold-200);box-shadow:inset 0 0 0 1.5px rgba(243,223,162,.5)}
 .btn-light{background:rgba(255,255,255,.1);color:var(--gold-100);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);backdrop-filter:blur(8px)}
