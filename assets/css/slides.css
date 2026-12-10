@@ -41,12 +41,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:#021511}
 .op-wreath{position:absolute;inset:40px;animation:popIn 1.6s cubic-bezier(.2,.8,.2,1) both,spinSlow 240s linear infinite}
 .op-wreath svg{width:100%;height:100%;overflow:visible}
 @keyframes spinSlow{to{transform:rotate(360deg)}}
-.op-text{position:relative;display:grid;justify-items:center;text-align:center;gap:6px}
-.op-theme{font-size:150px;line-height:1.05;padding:0 30px 16px;margin-top:-6px}
-.op .kicker{font-size:20px;letter-spacing:.3em;margin-bottom:4px}
-.op-div svg{width:240px}
-.op-teams{font-size:19px;letter-spacing:.36em;text-transform:uppercase;color:var(--em-200);font-weight:600}
-.op-date{font-family:var(--f-display);font-style:italic;font-size:32px;color:var(--gold-100);margin-top:6px}
+.op-text{position:relative;display:grid;justify-items:center;text-align:center;gap:4px}
+.op-theme{font-size:124px;line-height:1.05;padding:0 24px 12px;margin-top:-4px}
+.op .kicker{font-size:16px;letter-spacing:.26em;margin-bottom:2px}
+.op-div svg{width:200px}
+.op-teams{font-size:15px;letter-spacing:.3em;text-transform:uppercase;color:var(--em-200);font-weight:600}
+.op-date{font-family:var(--f-display);font-style:italic;font-size:27px;color:var(--gold-100);margin-top:6px}
 
 /* título */
 .tt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:110px;padding:0 140px}
