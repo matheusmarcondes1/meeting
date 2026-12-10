@@ -1,0 +1,138 @@
+/* ==========================================================================
+   Reunião de Fechamento · Gratidão — tema
+   Base: sistema de design Abbott (Wallace Sans / Wallace Serif, tons stone e ink)
+   Festa: esmeralda, dourado, prata e um toque de rubi.
+   ========================================================================== */
+
+/* Fontes da marca (servidor de fontes Abbott). Se não carregarem, entram as alternativas livres. */
+@font-face{font-family:"Wallace Sans";src:url("https://fonts.services.abbott/brand-os/WallaceSans/WallaceSans-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Wallace Sans";src:url("https://fonts.services.abbott/brand-os/WallaceSans/WallaceSans-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Wallace Sans";src:url("https://fonts.services.abbott/brand-os/WallaceSans/WallaceSans-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Wallace Sans";src:url("https://fonts.services.abbott/brand-os/WallaceSans/WallaceSans-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Wallace Serif";src:url("https://fonts.services.abbott/brand-os/WallaceSerif/WallaceSerif-Light.woff2") format("woff2");font-weight:300;font-style:normal;font-display:swap}
+@font-face{font-family:"Wallace Serif";src:url("https://fonts.services.abbott/brand-os/WallaceSerif/WallaceSerif-Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Wallace Serif";src:url("https://fonts.services.abbott/brand-os/WallaceSerif/WallaceSerif-Italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Wallace Serif";src:url("https://fonts.services.abbott/brand-os/WallaceSerif/WallaceSerif-Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+
+/* Alternativas livres (OFL), servidas pelo próprio site */
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-500-normal.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-600-normal.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-700-normal.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-400-italic.woff2") format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url("../fonts/cormorant-garamond-latin-500-italic.woff2") format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Pinyon Script";src:url("../fonts/pinyon-script-latin-400-normal.woff2") format("woff2");font-weight:400;font-style:normal;font-display:block}
+
+:root{
+  /* esmeralda */
+  --em-950:#04201a; --em-900:#072b22; --em-800:#0b3a2e; --em-700:#0f4a3a; --em-600:#145a47;
+  --em-500:#1b6e57; --em-400:#2f8a6f; --em-300:#6fb59a; --em-200:#a9d3c2; --em-100:#dcefe6;
+  /* dourado */
+  --gold-100:#fbf1d3; --gold-200:#f3dfa2; --gold-300:#e3c477; --gold-400:#cfa851; --gold-500:#b48a35; --gold-600:#8c6824; --gold-700:#6b4e1a;
+  --gold:linear-gradient(120deg,#7a5516 0%,#c99a3e 18%,#f6e6ac 34%,#d7b25a 50%,#8f6a22 66%,#e9cf82 84%,#a67c2c 100%);
+  --gold-soft:linear-gradient(135deg,#f6e6ac,#d7b25a 45%,#b48a35);
+  --silver:linear-gradient(120deg,#8d949b 0%,#e9edf0 30%,#aab1b8 52%,#f6f8fa 72%,#9aa1a8 100%);
+  /* rubi */
+  --ruby-600:#7d1626; --ruby-500:#9b1d32; --ruby-400:#c0344b;
+  /* base Abbott */
+  --ivory:#fcf7f2; --cream:#f5eee2; --stone:#ddd1c3; --line:#e4dace; --line-strong:#cdbfaf;
+  --ink:#2f2a27; --ink-2:#4f4843; --muted:#6b625b; --white:#fff;
+  --ok:#124f00; --ok-bg:#e3fae0; --warn:#5c4500; --warn-bg:#fff2d4; --err:#8a0021; --err-bg:#ffd9de;
+
+  --f-serif:"Wallace Serif","Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --f-display:"Cormorant Garamond","Wallace Serif",Georgia,serif;
+  --f-sans:"Wallace Sans",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --f-script:"Pinyon Script","Snell Roundhand","Apple Chancery",cursive;
+
+  --r-sm:8px; --r:14px; --r-lg:22px; --r-xl:32px;
+  --shadow-1:0 1px 2px rgba(4,32,26,.08),0 4px 14px rgba(4,32,26,.08);
+  --shadow-2:0 10px 40px rgba(4,32,26,.28),0 2px 8px rgba(4,32,26,.2);
+  --shadow-gold:0 0 0 1px rgba(227,196,119,.35),0 18px 50px rgba(0,0,0,.35);
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-spring:cubic-bezier(.34,1.56,.64,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;font-variant-numeric:lining-nums}
+body{margin:0;font-family:var(--f-sans);color:var(--ink);background:var(--ivory);line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+img,svg,canvas{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--gold-400);outline-offset:3px}
+
+/* ---------- utilidades tipográficas ---------- */
+.script{font-family:var(--f-script);font-weight:400;letter-spacing:0;line-height:1.1}
+.serif{font-family:var(--f-serif)}
+.display{font-family:var(--f-display);font-weight:500;letter-spacing:.01em}
+.caps{text-transform:uppercase;letter-spacing:.22em;font-size:.72rem;font-weight:700}
+.gold-text{background:var(--gold);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.gold-text.shine{animation:goldShine 6s linear infinite}
+.silver-text{background:var(--silver);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+@keyframes goldShine{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+.muted{color:var(--muted)}
+.center{text-align:center}
+
+/* ---------- tema noturno (páginas das convidadas) ---------- */
+.night{min-height:100vh;min-height:100dvh;color:var(--gold-100);background:var(--em-950);overflow-x:hidden}
+.night::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(1200px 600px at 50% -10%,rgba(47,138,111,.45),transparent 60%),
+    radial-gradient(900px 500px at 110% 110%,rgba(155,29,50,.22),transparent 60%),
+    radial-gradient(700px 500px at -10% 90%,rgba(207,168,81,.16),transparent 60%),
+    linear-gradient(180deg,var(--em-800),var(--em-950))}
+.night .muted{color:rgba(251,241,211,.68)}
+.fx-canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.fx-burst{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:300}
+
+/* ---------- botões ---------- */
+.btn{--bg:var(--em-700);--fg:#fff;display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:48px;padding:.75em 1.5em;border-radius:999px;border:0;background:var(--bg);color:var(--fg);font-weight:700;letter-spacing:.02em;text-decoration:none;transition:transform .25s var(--ease-spring),box-shadow .25s,filter .2s,background .2s;-webkit-tap-highlight-color:transparent;user-select:none}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn:active{transform:translateY(1px) scale(.98)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn-gold{background:var(--gold);background-size:220% 100%;color:var(--em-950);box-shadow:0 8px 30px rgba(207,168,81,.35),inset 0 1px 0 rgba(255,255,255,.5);animation:goldShine 7s linear infinite}
+.btn-ghost{background:transparent;color:currentColor;box-shadow:inset 0 0 0 1.5px currentColor}
+.night .btn-ghost{color:var(--gold-200);box-shadow:inset 0 0 0 1.5px rgba(243,223,162,.5)}
+.btn-light{background:rgba(255,255,255,.1);color:var(--gold-100);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);backdrop-filter:blur(8px)}
+.btn-ruby{background:var(--ruby-500)}
+.btn-sm{min-height:36px;padding:.45em 1em;font-size:.9rem}
+.btn-block{width:100%}
+.link-btn{background:none;border:0;padding:.4em;color:inherit;text-decoration:underline;text-underline-offset:3px;opacity:.8}
+
+/* ---------- formulários ---------- */
+.field{display:grid;gap:6px}
+.field>label,.field>.label{font-size:.8rem;font-weight:700;letter-spacing:.04em;color:var(--ink-2)}
+.input,.select,.textarea{width:100%;min-height:44px;padding:.6em .85em;border-radius:10px;border:1.5px solid var(--line-strong);background:#fff;transition:border-color .2s,box-shadow .2s}
+.textarea{min-height:90px;resize:vertical;line-height:1.45}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--em-500);box-shadow:0 0 0 4px rgba(27,110,87,.15)}
+
+/* ---------- avisos ---------- */
+.toast-wrap{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);display:grid;gap:8px;z-index:200;width:min(92vw,460px);pointer-events:none}
+.toast{pointer-events:auto;background:var(--em-900);color:var(--gold-100);padding:.85em 1.1em;border-radius:14px;box-shadow:var(--shadow-2);font-size:.95rem;animation:toastIn .45s var(--ease-spring) both;border:1px solid rgba(227,196,119,.3)}
+.toast.err{background:var(--ruby-600);color:#fff}
+.toast.out{animation:toastOut .3s ease both}
+@keyframes toastIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toastOut{to{opacity:0;transform:translateY(10px)}}
+
+/* ---------- spinner dourado ---------- */
+.loader{display:grid;place-items:center;gap:18px;min-height:60vh;text-align:center}
+.loader-ring{width:56px;height:56px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 25%,var(--gold-300) 60%,var(--gold-100) 75%,transparent 76%);-webkit-mask:radial-gradient(circle,transparent 58%,#000 60%);mask:radial-gradient(circle,transparent 58%,#000 60%);animation:spin 1.1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- avatar / foto em moldura dourada ---------- */
+.avatar{--s:56px;position:relative;width:var(--s);height:var(--s);border-radius:50%;flex:none;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 30% 25%,var(--em-500),var(--em-800));color:var(--gold-200);font-family:var(--f-display);font-weight:600;font-size:calc(var(--s)*.38);letter-spacing:.02em}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.ring-gold{padding:3px;background:var(--gold);border-radius:50%;aspect-ratio:1}
+.ring-gold>.avatar{width:100%;height:100%}
+
+/* ---------- movimentos ---------- */
+.reveal-up{animation:revealUp .9s var(--ease-out) both}
+.reveal-fade{animation:revealFade 1s ease both}
+@keyframes revealUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes revealFade{from{opacity:0}to{opacity:1}}
+.d1{animation-delay:.08s}.d2{animation-delay:.18s}.d3{animation-delay:.3s}.d4{animation-delay:.42s}.d5{animation-delay:.56s}.d6{animation-delay:.7s}.d7{animation-delay:.85s}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
