@@ -56,7 +56,7 @@ function picker() {
   const ul = $('.pick-list', app);
   const paint = (q = '') => {
     const nq = norm(q);
-    const items = list.people.filter((p) => !nq || norm(p.full_name).includes(nq));
+    const items = list.people.filter((p) => !nq || norm(`${p.full_name} ${p.name}`).includes(nq));
     ul.innerHTML = items.map((p, i) => `<li style="--i:${i}"><button class="pick-b" data-id="${p.id}">
       <span class="avatar" style="--s:42px">${esc(initials(p.full_name))}</span>
       <span class="pick-n"><b>${esc(p.name)}</b><small>${esc(p.full_name)}</small></span>

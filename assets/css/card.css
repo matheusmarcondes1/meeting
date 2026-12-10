@@ -112,3 +112,11 @@
 .fold:not(.open):hover .fold-cover{transform:rotateY(-14deg)}
 .fold-hint{font-family:var(--f-sans);font-size:.78rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(251,241,211,.7)}
 @keyframes cardFloat{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-8px) rotate(.6deg)}}
+
+/* Na impressão, o degradê recortado no texto (background-clip:text) deixa um fio no contorno da caixa
+   no PDF do Chrome. No papel, dourado chapado fica mais limpo. */
+@media print{
+  .ic-panel .gold-ink{background:none!important;-webkit-text-fill-color:currentColor!important}
+  .ic-cover .gold-ink,.ic-back .gold-ink{color:#e2bf6b}
+  .ic-inner .gold-ink{color:#a9832f}
+}

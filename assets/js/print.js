@@ -116,21 +116,25 @@ async function paintSheets() {
     const ps = panels({ person: { ...p, note: p.invite_note }, event: S.event, url: personalUrl(SITE_URL, p.invite_token), token: p.invite_token });
     if (S.mode === 'a5') {
       return `<div class="sheet-label no-print">${i + 1}. ${esc(p.full_name)} · <b>lado de fora</b></div>
-        <section class="sheet land">${ps.back}${ps.cover}${mark('fm-v fm-top')}${mark('fm-v fm-bot')}</section>
+        <div class="sw land"><section class="sheet land">${ps.back}${ps.cover}${mark('fm-v fm-top')}${mark('fm-v fm-bot')}</section></div>
         <div class="sheet-label no-print">${i + 1}. ${esc(p.full_name)} · <b>lado de dentro</b> (verso da mesma folha)</div>
-        <section class="sheet land">${ps.left}${ps.right}</section>`;
+        <div class="sw land"><section class="sheet land">${ps.left}${ps.right}</section></div>`;
     }
     return `<div class="sheet-label no-print">${i + 1}. ${esc(p.full_name)}</div>
-      <section class="sheet port">
+      <div class="sw port"><section class="sheet port">
         <div class="q q-tl r180">${ps.cover}</div><div class="q q-tr r180">${ps.back}</div>
         <div class="q q-bl">${ps.left}</div><div class="q q-br">${ps.right}</div>
         ${mark('fm-v fm-top')}${mark('fm-v fm-bot')}${mark('fm-h fm-l')}${mark('fm-h fm-r')}
-      </section>`;
+      </section></div>`;
   }).join('') || '<p class="pr-empty no-print">Nenhuma pessoa selecionada.</p>';
   const btn = $('[data-print]', app);
   btn.disabled = true;
+  // mede em tamanho real (sem a escala da prévia) para o ajuste dos nomes valer na impressão
+  box.style.setProperty('--k', '1'); box.style.visibility = 'hidden';
   await fitText(box);
-  if (my === paintToken) btn.disabled = false;
+  if (my !== paintToken) return;
+  box.style.removeProperty('--k'); box.style.visibility = '';
+  btn.disabled = false;
 }
 
 boot();

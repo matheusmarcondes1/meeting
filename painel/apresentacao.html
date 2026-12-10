@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Apresentação · Gratidão</title>
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/pinyon-script-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/theme.css">
+<link rel="stylesheet" href="../assets/css/slides.css">
+</head>
+<body>
+<div class="deck" id="deck">
+  <canvas id="fx" class="fx-canvas" aria-hidden="true"></canvas>
+  <div class="stage" id="stage"></div>
+  <nav class="bar" id="bar" aria-label="Controles da apresentação">
+    <a href="./" title="Voltar ao painel">←</a>
+    <button data-prev title="Anterior (←)">‹</button>
+    <div class="lbl"><b data-label></b><small data-count></small></div>
+    <button data-next title="Próximo (→ ou espaço)">›</button>
+    <button data-menu title="Roteiro (M)">☰</button>
+    <button data-reload title="Atualizar fotos e sorteio (R)">↻</button>
+    <button data-fs title="Tela cheia (F)">⛶</button>
+  </nav>
+  <div class="menu" id="menu" hidden></div>
+</div>
+<script type="module" src="../assets/js/slides.js"></script>
+</body>
+</html>
