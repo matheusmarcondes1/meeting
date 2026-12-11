@@ -128,6 +128,32 @@ html,body{height:100%;margin:0;overflow:hidden;background:#021511}
 .strip i.next{opacity:1;filter:none;transform:scale(1.2);animation:twinkle 2s ease-in-out infinite}
 
 /* dinâmica — laço */
+/* gratidão do ano: "Esse ano eu fui grata por…" (antes de cada revelação) */
+.gt{position:absolute;inset:0;display:grid;grid-template-columns:620px 1fr;align-items:center;gap:30px;padding:130px 100px 150px 90px}
+.gt-side{display:grid;justify-items:center;text-align:center;gap:16px}
+.gt-name{max-width:640px;font-size:128px;line-height:1.05;padding:0 26px 16px;text-wrap:balance}
+.gt-name.long{font-size:96px}
+.gt-name.xlong{font-size:78px}
+.gt-div svg{width:300px}
+.gt-lead{font-family:var(--f-display);font-size:60px;line-height:1.15;color:var(--gold-100)}
+.gt-lead em{color:var(--gold-200)}
+.gt-dots{display:flex;gap:16px;margin-top:14px}
+.gt-dots i{width:16px;height:16px;border-radius:50%;background:rgba(243,223,162,.25);transition:background .5s,transform .5s}
+.gt-dots i.on{background:var(--gold-300);transform:scale(1.35)}
+.gt-stage{position:relative;height:100%}
+.gt-card{position:absolute;left:50%;top:50%;width:1000px;margin:0;padding:22px 22px 0;background:#fffdf6;border-radius:12px;box-shadow:0 40px 90px rgba(0,0,0,.55);transform:translate(-50%,-50%) rotate(var(--r));transition:transform 1.1s cubic-bezier(.2,.8,.2,1),opacity .8s,filter .8s}
+.gt-card.future{opacity:0;transform:translate(-50%,-38%) rotate(calc(var(--r) + 5deg)) scale(.9)}
+.gt-card.past{opacity:.55;filter:brightness(.55);transform:translate(calc(-50% - 70px),calc(-50% - 24px)) rotate(calc(var(--r) - 6deg)) scale(.86)}
+.gt-card.cur{opacity:1;filter:none}
+.gt-img{position:relative;height:560px;overflow:hidden;border-radius:6px;background:#0b2f26}
+.gt-img .bg{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(30px) brightness(.65)}
+.gt-img .fg{position:relative;display:block;width:100%;height:100%;object-fit:contain}
+.gt-card figcaption{padding:22px 24px 28px;font-family:var(--f-display);font-style:italic;font-size:48px;line-height:1.2;color:#2b241d;text-align:center;overflow-wrap:anywhere}
+.gt-card figcaption.mid{font-size:40px}
+.gt-card figcaption.long{font-size:33px}
+.gt.no-m .gt-orn{position:relative;justify-self:center;width:620px;height:620px;display:grid;place-items:center}
+.gt-orn>svg{position:absolute;inset:0;width:100%;height:100%;animation:spinSlow 240s linear infinite}
+.gt-orn span{width:120px;animation:twinkle 3s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(243,223,162,.8))}
 .lp{position:absolute;inset:0}
 .lp-ring{position:absolute;inset:0;width:100%;height:100%}
 .lp-ring circle{fill:none;stroke:url(#none);stroke:var(--gold-300);stroke-width:4;stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 2.4s 1.2s ease-in-out forwards;filter:drop-shadow(0 0 10px rgba(243,223,162,.6))}

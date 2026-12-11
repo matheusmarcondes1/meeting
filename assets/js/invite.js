@@ -1,10 +1,10 @@
-// Convite virtual: resumo do evento, presença, foto, presente, agenda e o amigo gratidão.
+// Convite virtual: resumo do evento, presença, "Esse ano eu fui grata por…", presente, agenda e o amigo gratidão.
 import { esc, escBr, h, g, dateParts, countdown, money, toast, $, $$ } from './ui.js';
-import { rpc, files } from './api.js';
+import { rpc } from './api.js';
 import { foldedCardHTML, mountFolded } from './card.js';
 import { divider, bauble, star, leafIcon } from './ornaments.js';
 import { downloadIcs, googleUrl, outlookUrl } from './calendar.js';
-import { openPhoto } from './photo.js';
+import { mountMoments, openAddMoment } from './moments.js';
 import { burst, rain } from './fx.js';
 
 const LOGO = new URL('../img/abbott-branco.svg', import.meta.url).href;
@@ -55,16 +55,18 @@ export function renderInvite(root, ctx) {
       <p class="rsvp-msg" data-rsvp-msg></p>
     </section>
 
-    <section class="tile reveal-up" data-tile="photo">
-      <div class="photo-row">
-        <div class="ring-gold photo-ring"><div class="avatar" style="--s:96px" data-photo>${esc(person.name.slice(0, 1))}</div></div>
-        <div>
-          <h2 class="tile-h">Sua foto</h2>
-          <p class="tile-sub" data-photo-sub></p>
-          <button class="btn btn-gold btn-sm" data-photo-btn></button>
-        </div>
-      </div>
-    </section>
+    ${person.in_draw ? `
+    <section class="tile tile-moments reveal-up" data-tile="moments">
+      <span class="caps">Amigo Gratidão · na sua vez</span>
+      <h2 class="tile-h">Esse ano eu fui <em>${g(person, 'grata', 'grato')}</em> por…</h2>
+      <p class="tile-sub">Pense no que fez o seu ano especial: uma pessoa, uma conquista, um momento. Não precisa ter a ver com o seu amigo gratidão. Na reunião, quando chegar a sua vez, suas fotos aparecem no telão enquanto você conta.</p>
+      <ol class="mo-how">
+        <li>Escolha uma foto do seu ano</li>
+        <li>Complete a frase “Esse ano eu fui ${g(person, 'grata', 'grato')} por…”</li>
+        <li>Se quiser, adicione outras fotos (até 5)</li>
+      </ol>
+      <div data-moments></div>
+    </section>` : ''}
 
     <section class="tile reveal-up" data-tile="when">
       <div class="when-date">
@@ -149,35 +151,32 @@ export function renderInvite(root, ctx) {
     } catch (e) { person.rsvp = old; paintRsvp(); paintTodo(); toast(e.message, { err: true }); }
   }));
 
-  // ---------- foto ----------
-  const photoEl = $('[data-photo]', root);
-  const photoBtn = $('[data-photo-btn]', root);
-  const photoSub = $('[data-photo-sub]', root);
-  let photoUrl = null;
-  const paintPhoto = () => {
-    if (photoUrl) photoEl.innerHTML = `<img src="${esc(photoUrl)}" alt="Sua foto">`;
-    photoSub.textContent = person.has_photo
-      ? 'Ela vai aparecer no telão durante a dinâmica. Quer trocar?'
-      : 'Envie uma foto sua: ela vai aparecer no telão durante a dinâmica.';
-    photoBtn.textContent = person.has_photo ? 'Trocar foto' : 'Enviar foto';
-    root.querySelector('[data-tile="photo"]').classList.toggle('need', !person.has_photo);
+  // ---------- esse ano eu fui grata por… ----------
+  const mt = root.querySelector('[data-tile="moments"]');
+  let moments = null;
+  if (mt) {
+    moments = mountMoments($('[data-moments]', mt), {
+      auth: ctx.auth, person,
+      onChange: (n) => {
+        person.moments = n;
+        mt.classList.toggle('need', !n);
+        $('.mo-how', mt).hidden = n > 0;
+        paintTodo();
+      },
+    });
+    mt.classList.toggle('need', !person.moments);
+    $('.mo-how', mt).hidden = person.moments > 0;
+  }
+  const addMoment = () => {
+    if (moments) return moments.openAdd();
+    return openAddMoment({ auth: ctx.auth, person, count: person.moments || 0, onAdded: () => { person.moments = (person.moments || 0) + 1; paintTodo(); } });
   };
-  paintPhoto();
-  const openP = () => openPhoto({
-    auth: ctx.auth, current: photoUrl,
-    onDone: (url) => { photoUrl = url; person.has_photo = true; paintPhoto(); paintTodo(); },
-  });
-  photoBtn.onclick = openP;
-  const loadPhotos = files({ action: 'photos', ...ctx.auth }).then((r) => {
-    if (r.me) { photoUrl = r.me; paintPhoto(); }
-    return r;
-  }).catch(() => ({}));
 
   // ---------- pendências ----------
   const todo = $('[data-todo]', root);
   function paintTodo() {
     const items = [];
-    if (!person.has_photo) items.push(`<button class="todo" data-go="photo"><span class="todo-ic">📸</span><span><b>Falta a sua foto</b><small>É rapidinho e deixa a dinâmica ainda mais especial.</small></span></button>`);
+    if (person.in_draw && !person.moments) items.push(`<button class="todo" data-go="moments"><span class="todo-ic">📷</span><span><b>Conte pelo que você foi ${g(person, 'grata', 'grato')} este ano</b><small>Escolha uma foto e complete a frase. É rapidinho.</small></span></button>`);
     if (!person.rsvp) items.push(`<button class="todo" data-go="rsvp"><span class="todo-ic">💌</span><span><b>Confirme sua presença</b><small>Conta pra gente se você vem.</small></span></button>`);
     if (mode === 'personal' && person.in_draw && ['aguardando', 'refazer', 'alterado'].includes(person.status) && event.draw_open) {
       items.unshift(`<button class="todo gold" data-go="draw"><span class="todo-ic">🎁</span><span><b>${person.status === 'aguardando' ? 'Descubra seu amigo gratidão' : 'Seu amigo gratidão mudou'}</b><small>Toque para fazer o sorteio.</small></span></button>`);
@@ -185,7 +184,7 @@ export function renderInvite(root, ctx) {
     todo.innerHTML = items.join('');
     $$('[data-go]', todo).forEach((b) => b.onclick = () => {
       const go = b.dataset.go;
-      if (go === 'photo') openP();
+      if (go === 'moments') { mt.scrollIntoView({ behavior: 'smooth', block: 'start' }); addMoment(); }
       else if (go === 'draw') ctx.onDraw && ctx.onDraw();
       else root.querySelector(`[data-tile="${go}"]`).scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
@@ -206,7 +205,7 @@ export function renderInvite(root, ctx) {
           <span class="secret-in">
             <span class="secret-front"><span class="lock">🤫</span><b>Toque para ver</b><small>Confira se ninguém está olhando</small></span>
             <span class="secret-back">
-              <span class="secret-ph" data-fph>${star()}</span>
+              <span class="secret-ph">${star()}</span>
               <span class="script secret-name">${esc(f.name)}</span>
               <small>${esc(f.full_name)}</small>
             </span>
@@ -218,7 +217,6 @@ export function renderInvite(root, ctx) {
         sec.classList.toggle('open');
         if (sec.classList.contains('open')) { const r = sec.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, { count: 60, sparkles: 30, power: .7 }); }
       };
-      loadPhotos.then((r) => { if (r.friend) $('[data-fph]', ft).innerHTML = `<img src="${esc(r.friend)}" alt="">`; });
     } else if (!event.draw_open && person.status === 'aguardando') {
       ft.innerHTML = `<span class="caps">Amigo Gratidão</span><h2 class="tile-h">O sorteio abre em breve</h2><p class="tile-sub">Volte por este mesmo QR code para descobrir quem você tirou.</p>`;
     } else {
@@ -229,7 +227,7 @@ export function renderInvite(root, ctx) {
       $('[data-draw]', ft).onclick = () => ctx.onDraw && ctx.onDraw();
     }
   }
-  return { openPhoto: openP };
+  return { addMoment };
 }
 
 export function showError(root, { title = 'Ops!', text, action } = {}) {

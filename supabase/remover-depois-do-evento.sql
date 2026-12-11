@@ -18,6 +18,6 @@ begin
 end $$;
 
 drop table if exists
-  public.gr_draw_log, public.gr_draw, public.gr_blocks, public.gr_admin_attempts,
+  public.gr_gratitude, public.gr_draw_log, public.gr_draw, public.gr_blocks, public.gr_admin_attempts,
   public.gr_admin_sessions, public.gr_admin, public.gr_people, public.gr_event
 cascade;

@@ -2,17 +2,17 @@
 import { rpc } from './api.js';
 import { SITE_URL } from './config.js';
 import { $, $$, esc, h, toast, copy, modal, confirmDialog, initials, dateParts, countdown, g, money, personalUrl, groupUrl, sleep } from './ui.js';
-import { getSession, setSession, clearSession, admin, adminFiles, signedUrls } from './session.js';
+import { getSession, setSession, clearSession, admin, adminFiles } from './session.js';
 import { uploadSigned } from './api.js';
 import { qrSvg } from './qr.js';
 import { panels, fitText } from './card.js';
-import { openPhoto } from './photo.js';
+import { mountMoments } from './moments.js';
 import { openPrivate } from './private-screen.js';
 import { star, divider } from './ornaments.js';
 import { burst } from './fx.js';
 
 const app = $('#app');
-const S = { st: null, urls: {}, tab: sessionStorage.getItem('gr.tab') || 'inicio', q: '', filter: 'todas', spoil: false };
+const S = { st: null, tab: sessionStorage.getItem('gr.tab') || 'inicio', q: '', filter: 'todas', spoil: false };
 const byId = (id) => S.st.people.find((p) => p.id === id);
 const inDraw = () => S.st.people.filter((p) => p.in_draw);
 
@@ -32,10 +32,8 @@ const statusLabel = (p) => {
   const [t, c] = STATUS[p.status] || ['—', ''];
   return `<span class="pill ${c}">${p.status === 'convidado' ? g(p, 'Convidada', 'Convidado') : t}</span>`;
 };
-const avatar = (p, s = 40) => {
-  const url = p.photo_path && S.urls[p.photo_path];
-  return `<span class="avatar" style="--s:${s}px">${url ? `<img src="${esc(url)}" alt="" loading="lazy">` : esc(initials(p.full_name))}</span>`;
-};
+const avatar = (p, s = 40) => `<span class="avatar" style="--s:${s}px">${esc(initials(p.full_name))}</span>`;
+const nMoments = (p) => (p.moments || []).length;
 const fmtTime = (t) => t ? new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
 
 /* =================================================================== login */
@@ -67,8 +65,6 @@ function loginView(msg) {
 /* =================================================================== dados */
 async function refresh() {
   S.st = await admin('gr_admin_state');
-  const need = S.st.people.map((p) => p.photo_path).filter((x) => x && !S.urls[x]);
-  if (need.length) Object.assign(S.urls, await signedUrls(need).catch(() => ({})));
 }
 
 async function boot() {
@@ -120,18 +116,18 @@ function viewHome(main) {
   const P = S.st.people, D = inDraw();
   const opened = P.filter((p) => p.opened_at).length;
   const yes = P.filter((p) => p.rsvp === 'sim').length, no = P.filter((p) => p.rsvp === 'nao').length;
-  const photos = P.filter((p) => p.photo_path).length;
+  const told = D.filter((p) => nMoments(p)).length;
   const drawn = D.filter((p) => p.receiver_id).length;
   const ch = S.st.chain || {};
   const attention = P.filter((p) => p.status === 'alterado' || p.status === 'refazer');
-  const noPhoto = P.filter((p) => !p.photo_path);
+  const noMoments = D.filter((p) => !nMoments(p));
   const gurl = groupUrl(SITE_URL, S.st.group_key);
   const ring = (v, t) => { const pct = t ? v / t : 0; return `<svg class="kpi-ring" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9"/><circle class="bar" cx="18" cy="18" r="15.9" style="stroke-dasharray:${(pct * 100).toFixed(1)} 100"/></svg>`; };
   main.innerHTML = `
   <section class="kpis">
     <div class="kpi">${ring(opened, P.length)}<div><b>${opened}<small>/${P.length}</small></b><span>abriram o convite</span></div></div>
     <div class="kpi">${ring(yes, P.length)}<div><b>${yes}<small>/${P.length}</small></b><span>confirmaram presença${no ? ` · ${no} não vão` : ''}</span></div></div>
-    <div class="kpi">${ring(photos, P.length)}<div><b>${photos}<small>/${P.length}</small></b><span>enviaram foto</span></div></div>
+    <div class="kpi">${ring(told, D.length)}<div><b>${told}<small>/${D.length}</small></b><span>contaram a gratidão do ano</span></div></div>
     <div class="kpi">${ring(drawn, D.length)}<div><b>${drawn}<small>/${D.length}</small></b><span>já sortearam</span></div></div>
     <div class="kpi kpi-chain ${ch.fechado ? 'ok' : ''}"><span class="kpi-ic">${ch.fechado ? '◎' : '∿'}</span><div><b>${ch.fechado ? 'Laço fechado' : `${ch.correntes_abertas ?? 0} ${ch.correntes_abertas === 1 ? 'corrente aberta' : 'correntes abertas'}`}</b>
       <span>${ch.fechado ? `${ch.tamanho_laco} pessoas em um único laço` : `faltam ${D.length - drawn} sorteios para fechar o laço`}${ch.ok === false ? ' · ⚠ verificar' : ''}</span></div></div>
@@ -143,13 +139,13 @@ function viewHome(main) {
       ${attention.length ? `<ul class="att">${attention.map((p) => `<li>${avatar(p, 34)}<span><b>${esc(p.full_name)}</b><small>${p.status === 'refazer' ? 'precisa sortear de novo' : 'amigo alterado, ainda não viu'} · ${esc(REASON[p.change_reason || p.redo_reason] || '')}</small></span>
         <button class="btn btn-sm" data-priv="${p.id}">Tela privada</button></li>`).join('')}</ul>
         <p class="hint">Peça para a pessoa abrir o QR code do convite de novo, ou use a tela privada aqui no computador.</p>` : '<p class="hint ok-hint">Tudo certo com o sorteio. ✓</p>'}
-      ${noPhoto.length ? `<h3>Sem foto (${noPhoto.length})</h3><div class="chips">${noPhoto.map((p) => `<button class="chip" data-photo="${p.id}">${esc(p.name)}</button>`).join('')}</div>
-        <button class="btn btn-ghost btn-sm" data-copy-photo>Copiar lembrete para o grupo</button>` : '<p class="hint ok-hint">Todas as fotos recebidas. ✓</p>'}
+      ${noMoments.length ? `<h3>Ainda sem “Esse ano eu fui grato(a) por…” (${noMoments.length})</h3><div class="chips">${noMoments.map((p) => `<button class="chip" data-moments="${p.id}">${esc(p.name)}</button>`).join('')}</div>
+        <button class="btn btn-ghost btn-sm" data-copy-moments>Copiar lembrete para o grupo</button>` : '<p class="hint ok-hint">Todos da dinâmica já contaram a gratidão do ano. ✓</p>'}
     </section>
 
     <section class="card">
       <h2>Link do grupo</h2>
-      <p class="hint">Um único link para todas: cada pessoa escolhe o próprio nome, confirma presença e envia a foto. Ele não revela o amigo gratidão.</p>
+      <p class="hint">Um único link para todas: cada pessoa escolhe o próprio nome, confirma presença e adiciona a gratidão do ano (foto + frase). Ele não revela o amigo gratidão.</p>
       <div class="linkbox"><code>${esc(gurl)}</code><button class="btn btn-sm" data-copy="${esc(gurl)}">Copiar</button></div>
       <div class="row-btns">
         <button class="btn btn-gold btn-sm" data-copy-msg>Copiar mensagem para o WhatsApp</button>
@@ -166,12 +162,12 @@ function viewHome(main) {
   </section>`;
 
   $$('[data-priv]', main).forEach((b) => b.onclick = () => privateFlow(byId(b.dataset.priv), byId(b.dataset.priv).status === 'refazer' ? 'reveal' : 'reveal'));
-  $$('[data-photo]', main).forEach((b) => b.onclick = () => photoFor(byId(b.dataset.photo)));
+  $$('[data-moments]', main).forEach((b) => b.onclick = () => momentsFor(byId(b.dataset.moments)));
   $$('[data-copy]', main).forEach((b) => b.onclick = async () => { await copy(b.dataset.copy); toast('Link copiado'); });
   const cm = $('[data-copy-msg]', main);
   cm.onclick = async () => { await copy(groupMessage()); toast('Mensagem copiada. É só colar no grupo!'); };
-  const cp = $('[data-copy-photo]', main);
-  if (cp) cp.onclick = async () => { await copy(photoReminder(noPhoto)); toast('Lembrete copiado'); };
+  const cp = $('[data-copy-moments]', main);
+  if (cp) cp.onclick = async () => { await copy(momentsReminder(noMoments)); toast('Lembrete copiado'); };
   $('[data-group-qr]', main).onclick = () => qrModal('Link do grupo', gurl);
   $('[data-reset-key]', main).onclick = async () => {
     if (!await confirmDialog({ title: 'Gerar um novo link do grupo?', body: '<p>O link atual deixa de funcionar. Use só se o link vazou para fora do time.</p>', ok: 'Gerar novo link', danger: true })) return;
@@ -185,7 +181,9 @@ function groupMessage() {
 
 Chegou o convite online da nossa reunião de fechamento! 💚
 
-Pelo link abaixo, encontre o seu nome, confirme presença e envie a sua foto (ela vai aparecer no telão durante a dinâmica do Amigo Gratidão 📸).
+Pelo link abaixo, encontre o seu nome e confirme presença.
+
+📸 Na dinâmica do Amigo Gratidão, cada pessoa conta pelo que foi grata este ano. Pelo mesmo link, escolha uma foto e complete a frase “Esse ano eu fui grato(a) por…”. Na sua vez, ela aparece no telão!
 
 👉 ${groupUrl(SITE_URL, S.st.group_key)}
 
@@ -195,10 +193,10 @@ ${(ev.schedule || []).map((s) => `• ${s.time}: ${s.title}${s.place ? ` (${s.pl
 
 O seu amigo gratidão você descobre pelo QR code do convite impresso. 🤫`;
 }
-function photoReminder(list) {
-  return `📸 Falta pouco! Ainda precisamos da foto de: ${list.map((p) => p.name).join(', ')}.
+function momentsReminder(list) {
+  return `📸 Falta pouco! Ainda não recebemos a gratidão do ano de: ${list.map((p) => p.name).join(', ')}.
 
-É rapidinho: abra o link, escolha o seu nome e envie a foto 💚
+É rapidinho: abra o link, escolha o seu nome, escolha uma foto e complete a frase “Esse ano eu fui grato(a) por…” 💚
 👉 ${groupUrl(SITE_URL, S.st.group_key)}`;
 }
 
@@ -208,7 +206,7 @@ function viewPeople(main) {
   <div class="toolbar">
     <input class="input search" type="search" placeholder="Buscar pessoa" value="${esc(S.q)}" aria-label="Buscar">
     <select class="select filter" aria-label="Filtro">
-      ${[['todas', 'Todas'], ['dinamica', 'Na dinâmica'], ['convidados', 'Fora da dinâmica'], ['semfoto', 'Sem foto'], ['naosorteou', 'Ainda não sortearam'], ['atencao', 'Precisam de atenção'], ['naoabriu', 'Não abriram o convite'], ['sempresenca', 'Sem confirmação']].map(([k, t]) => `<option value="${k}" ${S.filter === k ? 'selected' : ''}>${t}</option>`).join('')}
+      ${[['todas', 'Todas'], ['dinamica', 'Na dinâmica'], ['convidados', 'Fora da dinâmica'], ['semgratidao', 'Sem gratidão do ano'], ['naosorteou', 'Ainda não sortearam'], ['atencao', 'Precisam de atenção'], ['naoabriu', 'Não abriram o convite'], ['sempresenca', 'Sem confirmação']].map(([k, t]) => `<option value="${k}" ${S.filter === k ? 'selected' : ''}>${t}</option>`).join('')}
     </select>
     <span class="grow"></span>
     <button class="btn btn-ghost btn-sm" data-bulk>+ Várias pessoas</button>
@@ -219,14 +217,14 @@ function viewPeople(main) {
   const paint = () => {
     const nq = S.q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
     const F = {
-      todas: () => true, dinamica: (p) => p.in_draw, convidados: (p) => !p.in_draw, semfoto: (p) => !p.photo_path,
+      todas: () => true, dinamica: (p) => p.in_draw, convidados: (p) => !p.in_draw, semgratidao: (p) => p.in_draw && !nMoments(p),
       naosorteou: (p) => p.in_draw && !p.receiver_id, atencao: (p) => p.status === 'alterado' || p.status === 'refazer',
       naoabriu: (p) => !p.opened_at, sempresenca: (p) => !p.rsvp,
     }[S.filter];
     const rows = S.st.people.filter((p) => F(p) && (!nq || `${p.full_name} ${p.nickname || ''}`.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().includes(nq)));
     list.innerHTML = `<div class="prow phead"><span></span><span>Nome</span><span>Dinâmica</span><span>Convite</span><span>Presença</span><span>Sorteio</span><span></span></div>` +
       rows.map((p) => `<div class="prow" data-id="${p.id}">
-        <button class="pav" data-act="photo" title="${p.photo_path ? 'Trocar foto' : 'Enviar foto'}">${avatar(p, 44)}${p.photo_path ? '' : '<i class="pav-add">+</i>'}</button>
+        ${p.in_draw ? `<button class="pav" data-act="moments" title="Gratidão do ano: ${nMoments(p)} ${nMoments(p) === 1 ? 'foto' : 'fotos'}">${avatar(p, 44)}${nMoments(p) ? `<i class="pav-n">${nMoments(p)}</i>` : '<i class="pav-add">+</i>'}</button>` : `<span class="pav">${avatar(p, 44)}</span>`}
         <div class="pname"><b>${esc(p.full_name)}</b><small>${esc(p.name)}${p.team ? ` · ${esc(p.team)}` : ''}${p.notes ? ` · <em>${esc(p.notes)}</em>` : ''}</small></div>
         <label class="switch" title="Participa do Amigo Gratidão"><input type="checkbox" data-act="draw" ${p.in_draw ? 'checked' : ''}><i></i></label>
         <div class="pcell">${p.confirmed_at ? `<span class="dot ok"></span>confirmou<small>${fmtTime(p.confirmed_at)}</small>` : p.opened_at ? `<span class="dot mid"></span>abriu<small>${fmtTime(p.opened_at)}</small>` : '<span class="dot"></span><span class="muted">não abriu</span>'}</div>
@@ -236,7 +234,8 @@ function viewPeople(main) {
       </div>`).join('') + (rows.length ? '' : '<p class="hint pad">Ninguém por aqui com esse filtro.</p>');
     $$('.prow[data-id]', list).forEach((row) => {
       const p = byId(row.dataset.id);
-      $('[data-act="photo"]', row).onclick = () => photoFor(p);
+      const mb = $('[data-act="moments"]', row);
+      if (mb) mb.onclick = () => momentsFor(p);
       $('[data-act="draw"]', row).onchange = (e) => toggleDraw(p, e.target.checked, e.target);
       $('[data-act="menu"]', row).onclick = (e) => personMenu(p, e.currentTarget);
       $('.pname', row).onclick = () => editPerson(p);
@@ -256,7 +255,7 @@ function personMenu(p, anchor) {
     ['edit', '✎', 'Editar'],
     ['link', '🔗', 'Copiar link pessoal (QR)'],
     ['qr', '▦', 'Mostrar QR code'],
-    ['photo', '📷', p.photo_path ? 'Trocar foto' : 'Enviar foto'],
+    ...(p.in_draw ? [['moments', '📷', `Gratidão do ano (${nMoments(p)} ${nMoments(p) === 1 ? 'foto' : 'fotos'})`]] : []),
     ['print', '🖨', 'Imprimir só este convite'],
     ...(p.in_draw ? [['sep'], ['reveal', '👁', p.receiver_id ? 'Rever amigo (tela privada)' : 'Sortear aqui (tela privada)'], ['redraw', '🎲', 'Tirar novamente (tela privada)']] : []),
     ['sep'], ['del', '🗑', 'Excluir pessoa'],
@@ -275,7 +274,7 @@ function personMenu(p, anchor) {
     if (k === 'edit') editPerson(p);
     if (k === 'link') { await copy(url); toast('Link pessoal copiado'); }
     if (k === 'qr') qrModal(p.full_name, url);
-    if (k === 'photo') photoFor(p);
+    if (k === 'moments') momentsFor(p);
     if (k === 'print') window.open(`imprimir.html?ids=${p.id}`, '_blank');
     if (k === 'reveal') privateFlow(p, 'reveal');
     if (k === 'redraw') privateFlow(p, 'redraw');
@@ -292,12 +291,17 @@ function qrModal(title, url) {
   $('[data-c]', m.el).onclick = async () => { await copy(url); toast('Link copiado'); };
 }
 
-function photoFor(p) {
-  openPhoto({
-    auth: { session: getSession(), person: p.id },
-    title: `Foto de ${p.name}`, subtitle: 'Enquadre o rosto no círculo. Ela aparece no telão durante a dinâmica.',
-    current: p.photo_path ? S.urls[p.photo_path] : null,
-    onDone: async () => { await reload(); },
+/** "Esse ano eu fui grata por…" de uma pessoa: ver, adicionar, editar a frase e apagar. */
+function momentsFor(p) {
+  let changed = false;
+  const m = modal(`<button class="modal-x" data-close aria-label="Fechar">×</button>
+    <span class="caps mo-caps">Gratidão do ano</span>
+    <h3 class="modal-title">${esc(p.full_name)}</h3>
+    <p class="modal-sub">Fotos e frases que aparecem no telão na vez de ${esc(p.name)}, antes de revelar o amigo gratidão.</p>
+    <div data-moments></div>`, { cls: 'night-modal mo-admin', onClose: () => { if (changed) reload(); } });
+  mountMoments($('[data-moments]', m.el), {
+    auth: { session: getSession(), person: p.id }, person: p,
+    onChange: (n) => { if (n !== nMoments(p)) changed = true; },
   });
 }
 
@@ -378,10 +382,11 @@ async function deletePerson(p) {
   const chain = p.receiver_id && p.giver_id
     ? `<p>Quem tirou ${esc(p.name)} passa a presentear quem ${esc(p.name)} tinha tirado: o laço continua único.</p>`
     : p.giver_id ? `<p>Quem tirou ${esc(p.name)} vai precisar sortear de novo.</p>` : '';
-  if (!await confirmDialog({ title: `Excluir ${p.full_name}?`, body: `<p>A pessoa sai da lista, do sorteio e da apresentação. A foto também é apagada.</p>${chain}`, ok: 'Excluir', danger: true })) return;
+  if (!await confirmDialog({ title: `Excluir ${p.full_name}?`, body: `<p>A pessoa sai da lista, do sorteio e da apresentação. As fotos de gratidão dela também são apagadas.</p>${chain}`, ok: 'Excluir', danger: true })) return;
   try {
     const r = await admin('gr_admin_person_delete', { p_id: p.id });
-    if (r.photo_path) adminFiles({ action: 'admin-remove', paths: [r.photo_path] }).catch(() => { });
+    const paths = [...(r.paths || []), r.photo_path].filter(Boolean);
+    if (paths.length) adminFiles({ action: 'admin-remove', paths: [...new Set(paths)] }).catch(() => { });
     await reload();
     toast('Pessoa excluída');
     afterAffected(r.affected);
@@ -561,17 +566,15 @@ function chainDiagram() {
     const t = pos[idx.get(rid)];
     const adjacent = idx.get(rid) === (i + 1) % n;
     const sweep = adjacent ? `A${R} ${R} 0 0 1` : 'L';
-    // encurta um pouco para não cobrir as fotos
+    // encurta um pouco para não cobrir os círculos
     const k = 26 / Math.hypot(t.x - s.x, t.y - s.y);
     const sx = s.x + (t.x - s.x) * k, sy = s.y + (t.y - s.y) * k, tx = t.x - (t.x - s.x) * k, ty = t.y - (t.y - s.y) * k;
     return `<path d="M${sx.toFixed(1)} ${sy.toFixed(1)} ${sweep} ${tx.toFixed(1)} ${ty.toFixed(1)}" marker-end="url(#arr)"/>`;
   }).join('');
   const nodes = pos.map(({ p, x, y, a }) => {
-    const url = p.photo_path && S.urls[p.photo_path];
     const lx = C + Math.cos(a) * (R + 50), ly = C + Math.sin(a) * (R + 50);
-    return `<g><clipPath id="c${p.id.slice(0, 8)}"><circle cx="${x}" cy="${y}" r="22"/></clipPath>
-      <circle cx="${x}" cy="${y}" r="24" fill="#0b3a2e" stroke="#cfa851" stroke-width="2"/>
-      ${url ? `<image href="${esc(url)}" x="${x - 22}" y="${y - 22}" width="44" height="44" clip-path="url(#c${p.id.slice(0, 8)})" preserveAspectRatio="xMidYMid slice"/>` : `<text x="${x}" y="${y + 5}" text-anchor="middle" fill="#f3dfa2" font-size="14" font-weight="700">${esc(initials(p.full_name))}</text>`}
+    return `<g><circle cx="${x}" cy="${y}" r="24" fill="#0b3a2e" stroke="#cfa851" stroke-width="2"/>
+      <text x="${x}" y="${y + 5}" text-anchor="middle" fill="#f3dfa2" font-size="14" font-weight="700">${esc(initials(p.full_name))}</text>
       <text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="14" fill="#2f2a27">${esc(p.name)}</text></g>`;
   }).join('');
   return `<svg class="chain-svg" viewBox="0 0 760 760"><defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b48a35"/></marker></defs>
@@ -587,7 +590,7 @@ function viewSlides(main) {
   main.innerHTML = `
   <section class="card">
     <div class="spoiler-head"><h2>Roteiro da apresentação</h2><a class="btn btn-gold btn-sm" href="apresentacao.html" target="_blank">▶ Abrir apresentação</a></div>
-    <p class="hint">Arraste ou use as setas para ordenar. Os blocos automáticos são montados com as fotos e o laço do sorteio.</p>
+    <p class="hint">Arraste ou use as setas para ordenar. Os blocos automáticos são montados com o laço do sorteio e as fotos de gratidão de cada pessoa.</p>
     <ol class="blocks" data-blocks>
       ${B.map((b, i) => `<li class="block ${b.enabled ? '' : 'off'}" data-id="${b.id}" draggable="true">
         <span class="bk-ic k-${b.kind}">${KIND[b.kind]?.[0] || '•'}</span>
@@ -595,7 +598,7 @@ function viewSlides(main) {
           <input class="input bk-title" value="${esc(b.title)}" ${['abertura', 'dinamica', 'encerramento'].includes(b.kind) ? '' : ''} aria-label="Título">
           <small>${KIND[b.kind]?.[1] || b.kind}${b.size_bytes ? ` · ${(b.size_bytes / 1048576).toFixed(1)} MB` : ''}</small>
           ${b.kind === 'titulo' ? `<div class="bk-extra"><input class="input" data-sub placeholder="Subtítulo" value="${esc(b.subtitle || '')}">
-            <select class="select" data-person><option value="">(sem foto)</option>${S.st.people.map((p) => `<option value="${p.id}" ${b.person_id === p.id ? 'selected' : ''}>${esc(p.full_name)}</option>`).join('')}</select></div>` : ''}
+            <select class="select" data-person><option value="">(sem pessoa)</option>${S.st.people.map((p) => `<option value="${p.id}" ${b.person_id === p.id ? 'selected' : ''}>${esc(p.full_name)}</option>`).join('')}</select></div>` : ''}
         </div>
         <label class="switch" title="Mostrar na apresentação"><input type="checkbox" data-on ${b.enabled ? 'checked' : ''}><i></i></label>
         <div class="bk-move"><button class="btn btn-ghost btn-sm" data-up ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn btn-ghost btn-sm" data-down ${i === B.length - 1 ? 'disabled' : ''}>↓</button></div>

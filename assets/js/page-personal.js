@@ -1,5 +1,5 @@
 // Página do QR code pessoal: /c/#codigo
-import { rpc, files } from './api.js';
+import { rpc } from './api.js';
 import { SITE_URL } from './config.js';
 import { $, esc, sleep, g, toast, holdButton, vibrate, personalUrl, money } from './ui.js';
 import { ambient, burst, rain } from './fx.js';
@@ -7,7 +7,7 @@ import { coverHTML, fitText } from './card.js';
 import { seal, star, divider } from './ornaments.js';
 import { createDraw } from './draw.js';
 import { renderInvite, showError } from './invite.js';
-import { openPhoto } from './photo.js';
+import { openAddMoment } from './moments.js';
 
 const app = $('#app');
 ambient($('#fx'));
@@ -196,12 +196,7 @@ async function drawScreen() {
   holdButton(btn, 1300, async () => {
     $('.draw-cta', app).classList.add('gone');
     $('.draw-head', app).classList.add('dim');
-    const req = rpc('gr_invite_draw', { p_token: token }).then(async (r) => {
-      friend = r.friend;
-      // foto do amigo (se já enviada)
-      try { const p = await files({ action: 'photos', token }); r.photo = p.friend; } catch { /* sem foto */ }
-      return r;
-    });
+    const req = rpc('gr_invite_draw', { p_token: token }).then((r) => { friend = r.friend; return r; });
     try {
       const { result } = await ctl.spin(req);
       data.person.status = 'sorteou';
@@ -236,20 +231,26 @@ function revealScreen(result) {
   $('[data-next]', info).onclick = () => afterReveal();
 }
 
-/* ---------------- 4. foto ---------------- */
+/* ---------------- 4. esse ano eu fui grata por… ---------------- */
 function afterReveal() {
-  if (data.person.has_photo || local.photoLater) return summary();
   const { person } = data;
+  if (!person.in_draw || person.moments > 0 || local.momentsLater) return summary();
+  const grata = g(person, 'grata', 'grato');
   app.innerHTML = `<div class="screen screen-center"><div class="msg-box reveal-up">
-    <div class="photo-cta-ring"><div class="ring-gold"><div class="avatar" style="--s:120px">📸</div></div></div>
+    <div class="photo-cta-ring"><div class="ring-gold"><div class="avatar" style="--s:120px">📷</div></div></div>
     <span class="caps">Último passo</span>
-    <h1 class="display gold-text">Sua foto para o telão</h1>
-    <p>Na reunião, cada revelação do Amigo Gratidão aparece no telão com a foto de quem foi tirado. Envie uma foto sua, ${g(person, 'linda', 'por favor')}!</p>
-    <button class="btn btn-gold" data-photo>Enviar minha foto</button>
-    <button class="link-btn" data-later>Envio depois</button>
+    <h1 class="display gold-text">Esse ano eu fui ${grata} por…</h1>
+    <p>Na reunião, quando chegar a sua vez, você conta pelo que foi ${grata} neste ano, e suas fotos aparecem no telão.</p>
+    <p>Escolha uma foto e complete a frase. Pode ser uma pessoa, uma conquista, um momento especial. <b>Não precisa ter a ver com o seu amigo gratidão.</b></p>
+    <button class="btn btn-gold" data-add>Adicionar minha gratidão</button>
+    <button class="link-btn" data-later>Faço depois</button>
   </div></div>`;
-  $('[data-photo]', app).onclick = () => openPhoto({ auth: { token }, onDone: () => { data.person.has_photo = true; summary(); } });
-  $('[data-later]', app).onclick = () => { save({ photoLater: true }); summary(); };
+  $('[data-add]', app).onclick = () => openAddMoment({
+    auth: { token }, person, count: person.moments || 0,
+    onAdded: () => { person.moments = (person.moments || 0) + 1; },
+    onClose: (added) => { if (added) summary(); },
+  });
+  $('[data-later]', app).onclick = () => { save({ momentsLater: true }); summary(); };
 }
 
 /* ---------------- 5. resumo / convite virtual ---------------- */

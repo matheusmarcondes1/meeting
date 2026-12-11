@@ -47,7 +47,7 @@ function picker() {
     </header>
     <section class="tile pick reveal-up d5">
       <h2 class="tile-h">Encontre o seu nome</h2>
-      <p class="tile-sub">Para ver o seu convite, confirmar presença e enviar sua foto.</p>
+      <p class="tile-sub">Para ver o seu convite, confirmar presença e adicionar a sua gratidão do ano.</p>
       <input class="input pick-search" type="search" placeholder="Digite seu nome" autocomplete="off" aria-label="Buscar nome">
       <ul class="pick-list" role="list"></ul>
     </section>
@@ -60,7 +60,7 @@ function picker() {
     ul.innerHTML = items.map((p, i) => `<li style="--i:${i}"><button class="pick-b" data-id="${p.id}">
       <span class="avatar" style="--s:42px">${esc(initials(p.full_name))}</span>
       <span class="pick-n"><b>${esc(p.name)}</b><small>${esc(p.full_name)}</small></span>
-      ${p.has_photo ? '<span class="pick-ok" title="Foto enviada">✓</span>' : ''}
+      ${p.moments ? '<span class="pick-ok" title="Gratidão adicionada">✓</span>' : ''}
     </button></li>`).join('') || '<li class="muted pick-none">Nenhum nome encontrado.</li>';
     $$('.pick-b', ul).forEach((b) => b.onclick = () => confirmWho(b.dataset.id));
   };

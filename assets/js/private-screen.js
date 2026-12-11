@@ -8,7 +8,7 @@ import { ambient, rain } from './fx.js';
 
 /**
  * mode: 'redraw' (tirar novamente) | 'reveal' (rever o amigo / sortear se ainda não sorteou)
- * person: linha de pessoa do painel; photos: mapa id->url (opcional)
+ * person: linha de pessoa do painel
  * Resolve com { affected: [...] } ao fechar.
  */
 export function openPrivate({ mode, person, peoplePhotos = {} }) {

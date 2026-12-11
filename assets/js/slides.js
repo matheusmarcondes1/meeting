@@ -1,5 +1,6 @@
 // Apresentação da reunião (só organizador): palco 1920×1080 que se ajusta à tela.
-// Blocos: abertura, título, Amigo Gratidão (segue o laço do sorteio), encerramento, PDF, PowerPoint e imagens.
+// Blocos: abertura, título, Amigo Gratidão (segue o laço do sorteio: a gratidão do ano de cada pessoa
+// e depois a revelação do amigo), encerramento, PDF, PowerPoint e imagens.
 import { $, $$, esc, escBr, h, initials, dateParts, g, reducedMotion, toast } from './ui.js';
 import { requireSession, admin, signedUrls } from './session.js';
 import { wreath, divider, star } from './ornaments.js';
@@ -19,10 +20,14 @@ let pos = { i: 0, b: 0 };
 let curEl = null, cur = null, busy = false;
 
 /* ------------------------------------------------------------------ util */
-const url = (p) => (p && p.photo_path && D.urls[p.photo_path]) || '';
-const ph = (p, size, cls = '') => {
-  const u = url(p);
-  return `<div class="ph ${cls}" style="--s:${size}px">${u ? `<img src="${esc(u)}" alt="">` : `<span>${esc(initials(p ? p.full_name : '?'))}</span>`}</div>`;
+const mUrl = (m) => (m && m.photo_path && D.urls[m.photo_path]) || '';
+const ph = (p, size, cls = '', u = '') => `<div class="ph ${cls}" style="--s:${size}px">${u ? `<img src="${esc(u)}" alt="">` : `<span>${esc(initials(p ? p.full_name : '?'))}</span>`}</div>`;
+/** Fotos de gratidão intercaladas: a 1ª de cada pessoa, depois a 2ª de cada… */
+const allShots = () => {
+  const P = D.st.people.filter((p) => (p.moments || []).length);
+  const out = [];
+  for (let k = 0; k < 5; k++) P.forEach((p) => { const u = mUrl(p.moments[k]); if (u) out.push({ p, u }); });
+  return out;
 };
 const builds = (s) => (typeof s.builds === 'function' ? s.builds() : s.builds || 0);
 const center = (el) => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
@@ -37,7 +42,7 @@ function fit() {
 /* ------------------------------------------------------------------ dados */
 async function load() {
   const st = await admin('gr_admin_state');
-  const paths = [...st.people.map((p) => p.photo_path), ...st.blocks.map((b) => b.path)].filter(Boolean);
+  const paths = [...st.people.flatMap((p) => (p.moments || []).map((m) => m.photo_path)), ...st.blocks.map((b) => b.path)].filter(Boolean);
   const urls = paths.length ? await signedUrls(paths, 8 * 3600) : {};
   const byId = new Map(st.people.map((p) => [p.id, p]));
   // pré-carrega as fotos para as animações não piscarem
@@ -76,10 +81,10 @@ function opening() {
   return {
     key: 'abertura', label: 'Abertura', kind: 'auto',
     enter(el) {
-      const withPhoto = D.st.people.filter((p) => p.photo_path);
-      const ring = withPhoto.length >= 4 ? withPhoto : D.st.people.filter((p) => p.in_draw);
+      const shots = allShots();
+      const ring = shots.length >= 6 ? shots.slice(0, 28) : D.st.people.filter((p) => p.in_draw).map((p) => ({ p, u: '' }));
       el.innerHTML = `<div class="op">
-        <div class="orbit">${ring.map((p) => ph(p, 124, 'orb')).join('')}</div>
+        <div class="orbit">${ring.map(({ p, u }) => ph(p, 124, 'orb', u)).join('')}</div>
         <div class="op-center">
           <div class="op-wreath">${wreath({ seed: 21, palette: 'dark', density: 1.15 })}</div>
           <div class="op-text">
@@ -149,8 +154,8 @@ function dynamicSlides(block) {
         <div class="dz-text">
           <div class="kicker a1">A dinâmica</div>
           <h1 class="dz-title script gold-text shine a2">${esc(block.title || 'Amigo Gratidão')}</h1>
-          <p class="dz-p a3">${escBr(ev.friend_text || 'Conte para todo mundo o que você admira nessa pessoa antes de revelar quem ela é.')}</p>
-          <div class="dz-how a4"><span><b>1</b> fale sobre a pessoa</span><span><b>2</b> todos tentam adivinhar</span><span><b>3</b> revelação, presente e abraço</span></div>
+          <p class="dz-p a3">Cada pessoa conta pelo que foi grata neste ano e, depois, dá pistas do seu amigo gratidão até alguém adivinhar.</p>
+          <div class="dz-how a4"><span><b>1</b> a gratidão do seu ano</span><span><b>2</b> pistas do amigo, sem dizer o nome</span><span><b>3</b> revelação, presente e abraço</span></div>
         </div>
         <div class="dz-first a5">
           <div class="kicker">Quem começa</div>
@@ -159,6 +164,43 @@ function dynamicSlides(block) {
         </div>
       </div>`;
     },
+  };
+
+  const gratSlide = (x, i) => {
+    const p = x.giver;
+    const M = (p.moments || []).filter((m) => mUrl(m));
+    const grata = g(p, 'grata', 'grato');
+    const paint = (el, b) => {
+      $$('.gt-card', el).forEach((c, k) => { c.classList.toggle('past', k < b); c.classList.toggle('cur', k === b); c.classList.toggle('future', k > b); });
+      $$('.gt-dots i', el).forEach((d, k) => d.classList.toggle('on', k === b));
+    };
+    return {
+      key: `gratidao:${p.id}`, label: `${p.name}: gratidão do ano`, kind: 'grat',
+      builds: Math.max(0, M.length - 1),
+      enter(el, b) {
+        const nm = p.name.length > 13 ? 'xlong' : p.name.length > 8 ? 'long' : '';
+        el.innerHTML = `<div class="gt ${M.length ? '' : 'no-m'}">
+          <div class="pr-top"><span class="kicker">${esc(block.title || 'Amigo Gratidão')}</span><span class="pr-n">${i + 1} <small>de</small> ${total}</span></div>
+          <div class="gt-side">
+            <div class="kicker a1">Com a palavra</div>
+            <div class="gt-name script gold-text a2 ${nm}">${esc(p.name)}</div>
+            <div class="gt-div a3">${divider({ seed: 6 + i, palette: 'dark', width: 300, berries: false })}</div>
+            <div class="gt-lead a3">Esse ano eu fui <em>${grata}</em> por…</div>
+            ${M.length > 1 ? `<div class="gt-dots a4">${M.map(() => '<i></i>').join('')}</div>` : ''}
+          </div>
+          ${M.length ? `<div class="gt-stage">${M.map((m, k) => {
+            const len = (m.caption || '').length;
+            return `<figure class="gt-card future" style="--r:${[-2.2, 1.8, -1.2, 2.4, -1.8][k % 5]}deg;z-index:${10 + k}">
+              <div class="gt-img"><img class="bg" src="${esc(mUrl(m))}" alt=""><img class="fg" src="${esc(mUrl(m))}" alt=""></div>
+              <figcaption class="${len > 110 ? 'long' : len > 60 ? 'mid' : ''}">${escBr(m.caption)}</figcaption>
+            </figure>`;
+          }).join('')}</div>` : `<div class="gt-orn a4">${wreath({ seed: 50 + i, palette: 'dark', density: .9 })}<span>${star()}</span></div>`}
+          <div class="pr-strip">${strip(i, false)}</div>
+        </div>`;
+        if (M.length) requestAnimationFrame(() => requestAnimationFrame(() => paint(el, b)));
+      },
+      step(el, b) { paint(el, b); },
+    };
   };
 
   const pairSlides = ps.map((x, i) => ({
@@ -230,7 +272,7 @@ function dynamicSlides(block) {
       }
     },
   };
-  return [intro, ...pairSlides, loop];
+  return [intro, ...pairSlides.flatMap((s, i) => [gratSlide(ps[i], i), s]), loop];
 }
 
 function closing() {
@@ -238,7 +280,7 @@ function closing() {
   return {
     key: 'encerramento', label: 'Encerramento', kind: 'auto',
     enter(el, b, { dir }) {
-      const list = D.st.people.filter((p) => p.photo_path || p.in_draw);
+      const list = D.st.people.filter((p) => p.in_draw);
       const rows = [];
       let k = 1, left = list.length;
       while (left > 0) { const c = Math.min(k, left); rows.push(c); left -= c; k++; }
@@ -247,7 +289,7 @@ function closing() {
       let idx = 0;
       const tree = rows.map((c) => `<div class="tr-row">${Array.from({ length: c }, () => {
         const p = list[idx++];
-        return `<div class="tr-ph" style="--d:${idx * 70}ms">${ph(p, S)}</div>`;
+        return `<div class="tr-ph" style="--d:${idx * 70}ms">${ph(p, S, '', mUrl((p.moments || [])[0]))}</div>`;
       }).join('')}</div>`).join('');
       el.innerHTML = `<div class="cl ${dir < 0 || RM ? 'instant' : ''}">
         <div class="tree"><div class="tr-star">${star()}</div>${tree}<div class="tr-trunk"></div></div>
@@ -440,7 +482,7 @@ async function reloadData() {
     const i = Math.max(0, deck.findIndex((s) => s.key === key));
     paintMenu();
     await nav(() => show(i, b, 0));
-    toast('Dados atualizados (fotos e sorteio)');
+    toast('Dados atualizados (gratidões e sorteio)');
   } catch (e) { toast(e.message, { err: true }); }
 }
 

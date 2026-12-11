@@ -38,11 +38,13 @@ export async function files(body) {
   return data;
 }
 
-/** Envia uma foto (Blob) pela função de borda, com progresso. auth = {token} | {key, person} | {session, person} */
-export function uploadPhoto(blob, auth, onProgress) {
+/** Envia um momento de gratidão (foto + frase) pela função de borda, com progresso. auth = {token} | {key, person} | {session, person} */
+export function uploadMoment(blob, auth, caption, onProgress) {
   return new Promise((resolve, reject) => {
     const fd = new FormData();
     for (const [k, v] of Object.entries(auth)) if (v) fd.append(k, v);
+    fd.append('kind', 'moment');
+    fd.append('caption', caption);
     fd.append('file', blob, 'foto.jpg');
     const xhr = new XMLHttpRequest();
     xhr.open('POST', FILES_FN);
@@ -52,7 +54,7 @@ export function uploadPhoto(blob, auth, onProgress) {
       let data = {};
       try { data = JSON.parse(xhr.responseText); } catch { /* */ }
       if (xhr.status >= 200 && xhr.status < 300) resolve(data);
-      else reject(new ApiError(data.error || 'Não foi possível enviar a foto.', { status: xhr.status }));
+      else reject(new ApiError(data.error || 'Não foi possível salvar a foto. Tente de novo.', { status: xhr.status }));
     };
     xhr.onerror = () => reject(new ApiError(NET_MSG, { code: 'network' }));
     xhr.send(fd);
