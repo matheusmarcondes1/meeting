@@ -2,7 +2,7 @@
 
 As perguntas seguem a lista que você mandou, na mesma ordem. Cada uma traz a frase para comentar depois da resposta e a fonte.
 
-A resposta certa está marcada com ✅, na mesma posição em que entra na planilha `Kahoot 13 perguntas.xlsx`. As de verdadeiro ou falso entram como quiz de 2 alternativas.
+A resposta certa está marcada com ✅, na mesma posição da planilha `Kahoot 13 perguntas.xlsx` e do PDF de uma página `Kahoot 13 perguntas.pdf`. As de verdadeiro ou falso entram como quiz de 2 alternativas.
 
 ---
 
@@ -18,25 +18,25 @@ Fonte: [FDAnews, 2007](https://www.fdanews.com/articles/print/101444-fda-approve
 
 Fonte: [St. Jude Medical, 10-K de 1996 (SEC)](https://www.sec.gov/Archives/edgar/data/203077/0000203077-97-000001.txt)
 
-### 3. (Q) Qual hospital brasileiro participa do estudo clínico do Cephea?
+### 3. (Q) Qual hospital brasileiro participa do estudo clínico da Cephea?
 InCor, em São Paulo ✅ · Hospital Albert Einstein · Hospital Sírio-Libanês · Instituto Dante Pazzanese
 > O estudo na América do Sul tem só três centros: o InCor e dois hospitais em Santiago, no Chile.
 
 Fonte: [ClinicalTrials.gov NCT07244939](https://clinicaltrials.gov/study/NCT07244939)
 
-### 4. (Q) O estudo clínico do Encantor na Europa (VOYAGER CE) já começou?
+### 4. (Q) O estudo clínico da Encantor na Europa (VOYAGER CE) já começou?
 Não, só começa em 2028 · Sim, em novembro de 2026 ✅ · Sim, em 2015 · Não, foi cancelado
 > Começou em 19 de novembro de 2026, com o primeiro paciente em Sydney. O estudo pode incluir até 300 pacientes em 36 hospitais de 8 países.
 
 Fonte: [CI Today, nov/2026](https://citoday.com/news/voyager-ce-begins-for-abbotts-encantor-software-guided-balloon-expandable-tavr-system) · [NCT07696182](https://clinicaltrials.gov/study/NCT07696182)
 
-### 5. (Q) O Cephea substitui qual válvula do coração?
+### 5. (Q) A Cephea substitui qual válvula do coração?
 Aórtica · Tricúspide · Mitral ✅ · Pulmonar
 > Ele chega à mitral por uma veia da perna, sem corte no peito.
 
 Fonte: [Abbott via Finviz, out/2026](https://finviz.com/news/411622/abbott-initiates-pivotal-trial-for-cephea-device-an-innovative-treatment-for-mitral-heart-valve-disease)
 
-### 6. (Q) O Encantor substitui qual válvula do coração?
+### 6. (Q) A Encantor substitui qual válvula do coração?
 Mitral · Aórtica ✅ · Tricúspide · Pulmonar
 > É uma TAVI: a válvula aórtica implantada por cateter, aberta por um balão com a ajuda de um software.
 
@@ -67,7 +67,7 @@ Fonte: [ACC](https://acc.org/latest-in-cardiology/articles/2016/12/19/08/44/anti
 Fonte: [OPAS](https://www.paho.org/pt/topicos/doencas-cardiovasculares) · [Medicina S/A](https://medicinasa.com.br/mortes-doenca-cardiovascular/)
 
 ### 11. (Q) Quantos pacientes no mundo já receberam a válvula Encantor?
-Cerca de 10 mil · Cerca de 100 mil · Menos de 100 ✅ · Mais de 1 milhão
+Cerca de 200 · Cerca de 500 · Menos de 100 ✅ · Cerca de mil
 > Os primeiros estudos previam 19 pacientes (8 no Uzbequistão e na Geórgia, 11 nos EUA e na França), e o VOYAGER CE começou em novembro de 2026. Cada um deles é um pioneiro.
 
 Fonte: [NCT07082426](https://clinicaltrials.gov/study/NCT07082426) · [NCT07116551](https://clinicaltrials.gov/study/NCT07116551)
@@ -78,7 +78,7 @@ Cerca de 10 · Cerca de 40 · Mais de 160 ✅ · Cerca de 80
 
 Fonte: [Abbott, Relatório de Sustentabilidade 2025](https://www.abbott.com/content/dam/corp/abbott/en-us/documents/pdfs/abbott-citizenship/Abbott-2025-Global-Sustainability-Report-June-2026.pdf)
 
-### 13. (Q) Qual destas pessoas famosas já recebeu um implante hoje da Abbott?
+### 13. (Q) Qual destas pessoas famosas já recebeu um implante da Abbott?
 Dick Cheney, ex-vice-presidente dos EUA ✅ · Taylor Swift · Neymar · Gisele Bündchen
 > Em 2010 Cheney recebeu o HeartMate II, da Thoratec, que hoje é da Abbott via St. Jude. Viveu cerca de 20 meses com ele até o transplante de coração, em 2012.
 
@@ -90,4 +90,4 @@ Fonte: [Medtech Insight, entrevista de Cheney](https://medtech.citeline.com/MT03
 - **Pergunta 11, pacientes com Encantor:** "menos de 100" é uma estimativa feita a partir dos registros dos estudos, porque não há número oficial publicado. A equipe provavelmente sabe o número exato. Se souber, vale trocar a resposta.
 - **Perguntas 3 a 6, 8 e 11:** falam de produtos ainda em estudo clínico. Confirme com o compliance que tudo bem citá-los numa dinâmica interna.
 - **Pergunta 1, a Epic:** a pergunta fala em década, porque "nascimento" pode ser lido de várias formas. O estudo regulatório da Epic foi de 2003 a 2006, a aprovação pela FDA saiu em 2007 e a válvula que deu origem a ela, a Biocor, é mais antiga.
-- **Pergunta 13, Dick Cheney:** na época o HeartMate II era da Thoratec. Ela foi comprada pela St. Jude em 2015, e a St. Jude pela Abbott em 2017. Por isso a pergunta diz "implante hoje da Abbott".
+- **Pergunta 13, Dick Cheney:** na época o HeartMate II era da Thoratec. Ela foi comprada pela St. Jude em 2015, e a St. Jude pela Abbott em 2017. Por isso, hoje ele é um implante da Abbott.
