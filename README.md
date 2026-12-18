@@ -46,7 +46,7 @@ No Chrome: papel A4, margens **Nenhuma**, escala **100%** e **Gráficos de plano
 
 Setas, espaço, clique ou passador de slides avançam. `F` tela cheia, `B` tela preta, `M` roteiro, `R` atualiza as gratidões e o sorteio sem sair do lugar.
 
-O roteiro é montado em **Painel → Apresentação**. Além dos arquivos, dá para criar **slide de título**, **slide de reflexão** (o título vira a chamada e o campo de baixo guarda a pergunta) e **vídeo do YouTube** (cole o link). O vídeo começa sozinho quando o slide abre e para quando você avança. Depois de clicar no player, as setas e o passador de slides continuam funcionando. Precisa de internet.
+O roteiro é montado em **Painel → Apresentação**. Além dos arquivos, dá para criar **slide de título**, **slide de reflexão** (o título vira a chamada, o campo de baixo guarda a pergunta e o botão **+ Fotos** coloca fotos embaixo da pergunta, guardadas no bucket privado) e **vídeo do YouTube** (cole o link). O vídeo começa sozinho quando o slide abre e para quando você avança. Depois de clicar no player, as setas e o passador de slides continuam funcionando. Precisa de internet.
 
 PowerPoint (`.pptx`) é desenhado no navegador pela biblioteca `pptx-preview`, carregada de `cdn.jsdelivr.net` (precisa de internet). Se algo ficar diferente do original, exporte como PDF no PowerPoint e envie o PDF.
 
