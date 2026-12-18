@@ -161,6 +161,8 @@ span.pav{display:inline-block}
 .bk-title{min-height:36px;padding:.35em .6em;font-weight:700}
 .bk-main small{color:var(--muted)}
 .bk-extra{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bk-extra.one{grid-template-columns:1fr}
+.bk-extra textarea.input{resize:vertical;font:inherit}
 .bk-extra .input,.bk-extra .select{min-height:34px;padding:.3em .6em}
 .bk-move{display:flex;gap:2px}
 .drop{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:22px;border:2px dashed var(--line-strong);border-radius:16px;text-align:center;background:var(--cream);transition:all .2s}

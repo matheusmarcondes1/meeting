@@ -15,7 +15,7 @@ Site estático (HTML, CSS e JavaScript, sem etapa de build), publicado no GitHub
 | `/convite/#CHAVE` | todos (link único do grupo) | a pessoa escolhe o nome, confirma presença, adiciona a gratidão do ano e consulta presente, traje e horários. Não revela o amigo |
 | `/painel/` | organização (senha) | pessoas, status do sorteio, tela privada para tirar de novo, dados do evento e do presente, roteiro da apresentação |
 | `/painel/imprimir.html` | organização | gera os convites em A4 para imprimir |
-| `/painel/apresentacao.html` | organização | apresentação 1920×1080 com abertura, slides de título, a dinâmica pessoa a pessoa (a gratidão do ano e depois a revelação do amigo), o laço completo, o encerramento e os arquivos enviados (PowerPoint, PDF, imagens) |
+| `/painel/apresentacao.html` | organização | apresentação 1920×1080 com abertura, slides de título, slide de reflexão (uma pergunta central), vídeo do YouTube, a dinâmica pessoa a pessoa (a gratidão do ano e depois a revelação do amigo), o laço completo, o encerramento e os arquivos enviados (PowerPoint, PDF, imagens) |
 
 ## Publicação (GitHub Pages + Cloudflare)
 
@@ -45,6 +45,8 @@ No Chrome: papel A4, margens **Nenhuma**, escala **100%** e **Gráficos de plano
 ## Apresentação
 
 Setas, espaço, clique ou passador de slides avançam. `F` tela cheia, `B` tela preta, `M` roteiro, `R` atualiza as gratidões e o sorteio sem sair do lugar.
+
+O roteiro é montado em **Painel → Apresentação**. Além dos arquivos, dá para criar **slide de título**, **slide de reflexão** (o título vira a chamada e o campo de baixo guarda a pergunta) e **vídeo do YouTube** (cole o link). O vídeo começa sozinho quando o slide abre e para quando você avança. Depois de clicar no player, as setas e o passador de slides continuam funcionando. Precisa de internet.
 
 PowerPoint (`.pptx`) é desenhado no navegador pela biblioteca `pptx-preview`, carregada de `cdn.jsdelivr.net` (precisa de internet). Se algo ficar diferente do original, exporte como PDF no PowerPoint e envie o PDF.
 

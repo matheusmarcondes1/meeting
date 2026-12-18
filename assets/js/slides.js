@@ -1,6 +1,6 @@
 // Apresentação da reunião (só organizador): palco 1920×1080 que se ajusta à tela.
-// Blocos: abertura, título, Amigo Gratidão (segue o laço do sorteio: a gratidão do ano de cada pessoa
-// e depois a revelação do amigo), encerramento, PDF, PowerPoint e imagens.
+// Blocos: abertura, título, reflexão (uma pergunta central), vídeo do YouTube, Amigo Gratidão (segue o laço
+// do sorteio: a gratidão do ano de cada pessoa e depois a revelação do amigo), encerramento, PDF, PowerPoint e imagens.
 import { $, $$, esc, escBr, h, initials, dateParts, g, reducedMotion, toast } from './ui.js';
 import { requireSession, admin, signedUrls } from './session.js';
 import { wreath, divider, star } from './ornaments.js';
@@ -132,6 +132,49 @@ function titleSlide(b) {
           <div class="tt-div a4">${divider({ seed: 4, palette: 'dark', width: 360 })}</div>
         </div>
       </div>`;
+    },
+  };
+}
+
+/** Slide de reflexão: o título vira a chamada (ex.: "Para refletir") e o subtítulo guarda a pergunta central. */
+function reflectionSlide(b) {
+  return {
+    key: `reflexao:${b.id}`, label: b.title || 'Reflexão', kind: 'auto',
+    enter(el) {
+      const q = b.subtitle || '';
+      el.innerHTML = `<div class="rf">
+        <div class="rf-wreath">${wreath({ seed: 77, palette: 'dark', density: .75, gap: 80 })}</div>
+        <div class="rf-text">
+          <div class="tt-star a1">${star()}</div>
+          <div class="kicker a2">${esc(b.title || 'Para refletir')}</div>
+          <p class="rf-q a3 ${q.length > 120 ? 'xlong' : q.length > 70 ? 'long' : ''}">${escBr(q)}</p>
+          <div class="tt-div a4">${divider({ seed: 15, palette: 'dark', width: 360 })}</div>
+        </div>
+      </div>`;
+    },
+  };
+}
+
+/* ------------------------------------------------------------------ vídeo do YouTube (o link fica no subtítulo do bloco) */
+const ytId = (u = '') => {
+  const t = String(u).trim();
+  return (t.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([\w-]{11})/) || [])[1] || (/^[\w-]{11}$/.test(t) ? t : '');
+};
+
+function videoSlide(b) {
+  const id = ytId(b.subtitle);
+  return {
+    key: `video:${b.id}`, label: b.title || 'Vídeo', kind: 'video',
+    enter(el) {
+      if (!id) {
+        el.innerHTML = `<div class="fl"><div class="fl-err">Não encontrei o vídeo de “${esc(b.title)}”.<small>Confira o link do YouTube no painel, em Apresentação.</small></div></div>`;
+        return;
+      }
+      const q = new URLSearchParams({ autoplay: '1', rel: '0', playsinline: '1', hl: 'pt-BR', cc_load_policy: '1', cc_lang_pref: 'pt', origin: location.origin });
+      el.innerHTML = `<div class="vd"><iframe src="https://www.youtube-nocookie.com/embed/${id}?${q}" title="${esc(b.title)}"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+      // ao sair do slide o vídeo para na hora (o slide antigo ainda fica um instante na tela)
+      el._stop = () => { const f = $('iframe', el); if (f) f.src = 'about:blank'; };
     },
   };
 }
@@ -397,6 +440,8 @@ function build() {
   for (const b of D.st.blocks.filter((x) => x.enabled)) {
     if (b.kind === 'abertura') out.push(opening());
     else if (b.kind === 'titulo') out.push(titleSlide(b));
+    else if (b.kind === 'reflexao') out.push(reflectionSlide(b));
+    else if (b.kind === 'video') out.push(videoSlide(b));
     else if (b.kind === 'dinamica') out.push(...dynamicSlides(b));
     else if (b.kind === 'encerramento') out.push(closing());
     else if (b.kind === 'imagem' && b.path) out.push(imageSlide(b));
@@ -501,6 +546,12 @@ function bindKeys() {
     else if (k === 'r' || k === 'R') reloadData();
   });
   stage.addEventListener('click', () => next());
+  // Um clique no player do YouTube leva o foco para dentro dele, e aí as setas e o passador de slides
+  // deixariam de chegar aqui. Devolve o foco para a apresentação logo depois do clique.
+  addEventListener('blur', () => setTimeout(() => {
+    const f = document.activeElement;
+    if (f && f.tagName === 'IFRAME') { f.blur(); window.focus(); }
+  }, 0));
   $('[data-prev]').onclick = prev;
   $('[data-next]').onclick = next;
   $('[data-menu]').onclick = () => toggleMenu();
