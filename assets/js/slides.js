@@ -42,7 +42,7 @@ function fit() {
 /* ------------------------------------------------------------------ dados */
 async function load() {
   const st = await admin('gr_admin_state');
-  const paths = [...st.people.flatMap((p) => (p.moments || []).map((m) => m.photo_path)), ...st.blocks.map((b) => b.path)].filter(Boolean);
+  const paths = [...st.people.flatMap((p) => (p.moments || []).map((m) => m.photo_path)), ...st.blocks.flatMap((b) => [b.path, ...(b.photos || [])])].filter(Boolean);
   const urls = paths.length ? await signedUrls(paths, 8 * 3600) : {};
   const byId = new Map(st.people.map((p) => [p.id, p]));
   // pré-carrega as fotos para as animações não piscarem
@@ -136,19 +136,37 @@ function titleSlide(b) {
   };
 }
 
-/** Slide de reflexão: o título vira a chamada (ex.: "Para refletir") e o subtítulo guarda a pergunta central. */
+/** Slide de reflexão: o título vira a chamada (ex.: "Para refletir"), o subtítulo guarda a pergunta central
+ *  e, se houver, as fotos (marcos do trabalho) aparecem embaixo como fotos reveladas. */
 function reflectionSlide(b) {
   return {
     key: `reflexao:${b.id}`, label: b.title || 'Reflexão', kind: 'auto',
     enter(el) {
       const q = b.subtitle || '';
-      el.innerHTML = `<div class="rf">
-        <div class="rf-wreath">${wreath({ seed: 77, palette: 'dark', density: .75, gap: 80 })}</div>
+      const photos = (b.photos || []).map((p) => D.urls[p]).filter(Boolean);
+      const qcls = q.length > 120 ? 'xlong' : q.length > 70 ? 'long' : '';
+      if (!photos.length) {
+        el.innerHTML = `<div class="rf">
+          <div class="rf-wreath">${wreath({ seed: 77, palette: 'dark', density: .75, gap: 80 })}</div>
+          <div class="rf-text">
+            <div class="tt-star a1">${star()}</div>
+            <div class="kicker a2">${esc(b.title || 'Para refletir')}</div>
+            <p class="rf-q a3 ${qcls}">${escBr(q)}</p>
+            <div class="tt-div a4">${divider({ seed: 15, palette: 'dark', width: 360 })}</div>
+          </div>
+        </div>`;
+        return;
+      }
+      const n = photos.length;
+      const bw = Math.min(620, Math.floor(1760 / n) - 50), bh = n > 4 ? 380 : 460;
+      const rot = [-3.2, 2.4, -1.6, 3, -2.4, 1.8];
+      el.innerHTML = `<div class="rf with-ph">
         <div class="rf-text">
-          <div class="tt-star a1">${star()}</div>
-          <div class="kicker a2">${esc(b.title || 'Para refletir')}</div>
-          <p class="rf-q a3 ${q.length > 120 ? 'xlong' : q.length > 70 ? 'long' : ''}">${escBr(q)}</p>
-          <div class="tt-div a4">${divider({ seed: 15, palette: 'dark', width: 360 })}</div>
+          <div class="kicker a1"><span class="rf-kstar">${star()}</span>${esc(b.title || 'Para refletir')}<span class="rf-kstar">${star()}</span></div>
+          <p class="rf-q a2 ${qcls}">${escBr(q)}</p>
+        </div>
+        <div class="rf-photos" style="--bw:${bw}px;--bh:${bh}px">
+          ${photos.map((u, k) => `<figure class="rf-ph" style="--r:${rot[k % rot.length]}deg;--d:${900 + k * 260}ms"><img src="${esc(u)}" alt=""></figure>`).join('')}
         </div>
       </div>`;
     },

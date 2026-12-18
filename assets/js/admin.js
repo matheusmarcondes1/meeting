@@ -2,7 +2,7 @@
 import { rpc } from './api.js';
 import { SITE_URL } from './config.js';
 import { $, $$, esc, h, toast, copy, modal, confirmDialog, initials, dateParts, countdown, g, money, personalUrl, groupUrl, sleep } from './ui.js';
-import { getSession, setSession, clearSession, admin, adminFiles } from './session.js';
+import { getSession, setSession, clearSession, admin, adminFiles, signedUrls } from './session.js';
 import { uploadSigned } from './api.js';
 import { qrSvg } from './qr.js';
 import { panels, fitText } from './card.js';
@@ -599,7 +599,9 @@ function viewSlides(main) {
           <small>${KIND[b.kind]?.[1] || b.kind}${b.size_bytes ? ` · ${(b.size_bytes / 1048576).toFixed(1)} MB` : ''}</small>
           ${b.kind === 'titulo' ? `<div class="bk-extra"><input class="input" data-sub placeholder="Subtítulo" value="${esc(b.subtitle || '')}">
             <select class="select" data-person><option value="">(sem pessoa)</option>${S.st.people.map((p) => `<option value="${p.id}" ${b.person_id === p.id ? 'selected' : ''}>${esc(p.full_name)}</option>`).join('')}</select></div>` : ''}
-          ${b.kind === 'reflexao' ? `<div class="bk-extra one"><textarea class="input" data-sub rows="2" placeholder="Pergunta central">${esc(b.subtitle || '')}</textarea></div>` : ''}
+          ${b.kind === 'reflexao' ? `<div class="bk-extra one"><textarea class="input" data-sub rows="2" placeholder="Pergunta central">${esc(b.subtitle || '')}</textarea>
+            <div class="bk-photos" data-photos>${(b.photos || []).map((p) => `<span class="bk-ph" data-path="${esc(p)}"><img alt=""><button type="button" data-rmph title="Tirar foto">×</button></span>`).join('')}
+              <label class="btn btn-ghost btn-sm bk-addph">+ Fotos<input type="file" accept="image/*" multiple hidden data-addph></label></div></div>` : ''}
           ${b.kind === 'video' ? `<div class="bk-extra one"><input class="input" data-sub type="url" placeholder="Link do YouTube (ex.: https://www.youtube.com/watch?v=…)" value="${esc(b.subtitle || '')}"></div>` : ''}
         </div>
         <label class="switch" title="Mostrar na apresentação"><input type="checkbox" data-on ${b.enabled ? 'checked' : ''}><i></i></label>
@@ -619,6 +621,8 @@ function viewSlides(main) {
     <p class="hint">Dica: o PowerPoint aparece fiel na maioria dos casos. Se alguma fonte ou efeito ficar diferente, exporte como PDF (Arquivo → Exportar → PDF) e envie o PDF, que fica idêntico.</p>
   </section>`;
   const ul = $('[data-blocks]', main);
+  const thumbs = $$('.bk-ph', ul);
+  if (thumbs.length) signedUrls(thumbs.map((t) => t.dataset.path), 3600).then((urls) => thumbs.forEach((t) => { const u = urls[t.dataset.path]; if (u) $('img', t).src = u; })).catch(() => { });
   const ids = () => $$('.block', ul).map((li) => li.dataset.id);
   const saveOrder = async (arr) => { await admin('gr_admin_blocks_order', { p_ids: arr }); await reload(); };
   $$('.block', ul).forEach((li) => {
@@ -627,6 +631,30 @@ function viewSlides(main) {
     $('.bk-title', li).onchange = (e) => admin('gr_admin_block_save', { p_block: { id, title: e.target.value } }).then(() => toast('Título salvo'));
     $('[data-on]', li).onchange = async (e) => { await admin('gr_admin_block_save', { p_block: { id, enabled: e.target.checked } }); await reload(); };
     const sub = $('[data-sub]', li); if (sub) sub.onchange = (e) => admin('gr_admin_block_save', { p_block: { id, subtitle: e.target.value } }).then(() => toast('Salvo'));
+    const phs = $('[data-photos]', li);
+    if (phs) {
+      const savePhotos = (list) => admin('gr_admin_block_save', { p_block: { id, photos: list } });
+      $$('[data-rmph]', phs).forEach((bt) => bt.onclick = async () => {
+        const path = bt.parentElement.dataset.path;
+        await savePhotos((b.photos || []).filter((x) => x !== path));
+        adminFiles({ action: 'admin-remove', paths: [path] }).catch(() => { });
+        await reload();
+      });
+      $('[data-addph]', phs).onchange = async (e) => {
+        const list = [...(b.photos || [])];
+        for (const file of [...e.target.files]) {
+          if (!/^image\//.test(file.type)) { toast(`${file.name}: envie uma imagem`, { err: true }); continue; }
+          try {
+            const u = await adminFiles({ action: 'admin-upload-url', filename: file.name });
+            await uploadSigned(u.path, u.token, file);
+            list.push(u.path);
+          } catch (err) { toast(`${file.name}: ${err.message}`, { err: true }); }
+        }
+        await savePhotos(list);
+        toast('Fotos salvas');
+        await reload();
+      };
+    }
     const per = $('[data-person]', li); if (per) per.onchange = (e) => admin('gr_admin_block_save', { p_block: { id, person_id: e.target.value } }).then(() => toast('Salvo'));
     $('[data-up]', li).onclick = () => { const a = ids(); const i = a.indexOf(id); [a[i - 1], a[i]] = [a[i], a[i - 1]]; saveOrder(a); };
     $('[data-down]', li).onclick = () => { const a = ids(); const i = a.indexOf(id); [a[i + 1], a[i]] = [a[i], a[i + 1]]; saveOrder(a); };
@@ -634,7 +662,8 @@ function viewSlides(main) {
     if (del) del.onclick = async () => {
       if (!await confirmDialog({ title: `Excluir "${b.title}"?`, ok: 'Excluir', danger: true })) return;
       const r = await admin('gr_admin_block_delete', { p_id: id });
-      if (r.path) adminFiles({ action: 'admin-remove', paths: [r.path] }).catch(() => { });
+      const gone = [r.path, ...(r.photos || [])].filter(Boolean);
+      if (gone.length) adminFiles({ action: 'admin-remove', paths: gone }).catch(() => { });
       await reload();
     };
     li.addEventListener('dragstart', () => li.classList.add('dragging'));
