@@ -583,7 +583,7 @@ function chainDiagram() {
 }
 
 /* =================================================================== apresentação */
-const KIND = { abertura: ['✦', 'Abertura (automática)'], titulo: ['❝', 'Slide de título'], dinamica: ['🎁', 'Amigo Gratidão (automática)'], encerramento: ['✧', 'Encerramento (automático)'], pdf: ['PDF', 'PDF'], pptx: ['PPT', 'PowerPoint'], imagem: ['IMG', 'Imagem'] };
+const KIND = { abertura: ['✦', 'Abertura (automática)'], titulo: ['❝', 'Slide de título'], reflexao: ['?', 'Slide de reflexão'], video: ['▶', 'Vídeo do YouTube'], dinamica: ['🎁', 'Amigo Gratidão (automática)'], encerramento: ['✧', 'Encerramento (automático)'], pdf: ['PDF', 'PDF'], pptx: ['PPT', 'PowerPoint'], imagem: ['IMG', 'Imagem'] };
 
 function viewSlides(main) {
   const B = S.st.blocks;
@@ -599,10 +599,12 @@ function viewSlides(main) {
           <small>${KIND[b.kind]?.[1] || b.kind}${b.size_bytes ? ` · ${(b.size_bytes / 1048576).toFixed(1)} MB` : ''}</small>
           ${b.kind === 'titulo' ? `<div class="bk-extra"><input class="input" data-sub placeholder="Subtítulo" value="${esc(b.subtitle || '')}">
             <select class="select" data-person><option value="">(sem pessoa)</option>${S.st.people.map((p) => `<option value="${p.id}" ${b.person_id === p.id ? 'selected' : ''}>${esc(p.full_name)}</option>`).join('')}</select></div>` : ''}
+          ${b.kind === 'reflexao' ? `<div class="bk-extra one"><textarea class="input" data-sub rows="2" placeholder="Pergunta central">${esc(b.subtitle || '')}</textarea></div>` : ''}
+          ${b.kind === 'video' ? `<div class="bk-extra one"><input class="input" data-sub type="url" placeholder="Link do YouTube (ex.: https://www.youtube.com/watch?v=…)" value="${esc(b.subtitle || '')}"></div>` : ''}
         </div>
         <label class="switch" title="Mostrar na apresentação"><input type="checkbox" data-on ${b.enabled ? 'checked' : ''}><i></i></label>
         <div class="bk-move"><button class="btn btn-ghost btn-sm" data-up ${i === 0 ? 'disabled' : ''}>↑</button><button class="btn btn-ghost btn-sm" data-down ${i === B.length - 1 ? 'disabled' : ''}>↓</button></div>
-        ${['pdf', 'pptx', 'imagem', 'titulo'].includes(b.kind) ? '<button class="btn btn-ghost btn-sm" data-del title="Excluir">🗑</button>' : '<span></span>'}
+        ${['pdf', 'pptx', 'imagem', 'titulo', 'reflexao', 'video'].includes(b.kind) ? '<button class="btn btn-ghost btn-sm" data-del title="Excluir">🗑</button>' : '<span></span>'}
       </li>`).join('')}
     </ol>
     <div class="drop" data-drop>
@@ -610,6 +612,8 @@ function viewSlides(main) {
       <span>ou</span>
       <label class="btn btn-sm">Escolher arquivos<input type="file" multiple accept=".pptx,.pdf,image/*" hidden data-file></label>
       <button class="btn btn-ghost btn-sm" data-title>+ Slide de título</button>
+      <button class="btn btn-ghost btn-sm" data-reflexao>+ Slide de reflexão</button>
+      <button class="btn btn-ghost btn-sm" data-video>+ Vídeo do YouTube</button>
       <div class="up-list" data-uplist></div>
     </div>
     <p class="hint">Dica: o PowerPoint aparece fiel na maioria dos casos. Se alguma fonte ou efeito ficar diferente, exporte como PDF (Arquivo → Exportar → PDF) e envie o PDF, que fica idêntico.</p>
@@ -665,6 +669,8 @@ function viewSlides(main) {
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('over'); handle([...e.dataTransfer.files]); });
   $('[data-title]', main).onclick = async () => { await admin('gr_admin_block_save', { p_block: { kind: 'titulo', title: 'Novo título', subtitle: '' } }); await reload(); };
+  $('[data-reflexao]', main).onclick = async () => { await admin('gr_admin_block_save', { p_block: { kind: 'reflexao', title: 'Para refletir', subtitle: 'Escreva aqui a pergunta central' } }); await reload(); };
+  $('[data-video]', main).onclick = async () => { await admin('gr_admin_block_save', { p_block: { kind: 'video', title: 'Vídeo', subtitle: '' } }); await reload(); };
 }
 
 /* =================================================================== conta */
